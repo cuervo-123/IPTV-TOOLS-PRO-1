@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📺 Mi TV Station Fusionado · Tech Blue</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+  <style>
+    :root{
+      --bg0:#020512; --bg1:#050a1f;
+      --panel:#070d24; --panel2:#0b1430;
+      --line:rgba(79,155,255,.24);
+      --text:#eaf2ff; --muted:rgba(234,242,255,.72);
+      --accent:#1f8bff; --accent2:#4ac3ff;
+      --glow:0 0 0 1px rgba(74,195,255,.22), 0 12px 40px rgba(0,0,0,.55);
+    }
+
+    html,body{height:100%}
+    body{
+      background:
+        radial-gradient(1100px 700px at 12% 10%, rgba(31,139,255,.16) 0%, rgba(2,5,18,0) 55%),
+        radial-gradient(900px 600px at 85% 15%, rgba(74,195,255,.12) 0%, rgba(2,5,18,0) 55%),
+        linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 100%);
+      color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      margin:0;
+      padding:18px;
+    }
+
+    .tb-input{
+      background:rgba(7,13,36,.75)!important;
+      color:var(--text)!important;
+      border:1px solid rgba(74,195,255,.22)!important;
+      border-radius:14px!important;
+      padding:.6rem .75rem!important;
+      outline:none!important;
+      box-shadow:none!important;
+    }
+    .tb-input:focus{
+      border-color:rgba(74,195,255,.55)!important;
+      box-shadow:0 0 0 4px rgba(74,195,255,.12)!important;
+    }
+
+    .tb-btn{
+      border-radius:14px!important;
+      border:1px solid rgba(74,195,255,.22)!important;
+      background:rgba(7,13,36,.75)!important;
+      color:var(--text)!important;
+      padding:.6rem .9rem!important;
+      box-shadow:0 10px 30px rgba(0,0,0,.35);
+      transition:transform .12s ease, border-color .12s ease, background .12s ease;
+      user-select:none;
+    }
+    .tb-btn:hover{
+      transform:translateY(-1px);
+      border-color:rgba(74,195,255,.55)!important;
+      background:rgba(11,20,48,.88)!important;
+    }
+    .tb-btn.primary{
+      background:linear-gradient(135deg, rgba(31,139,255,.95), rgba(74,195,255,.75))!important;
+      border-color:rgba(74,195,255,.55)!important;
+      color:#021024!important;
+      font-weight:900;
+    }
+    .tb-btn.warn{
+      background:linear-gradient(135deg, rgba(255,209,102,.95), rgba(255,209,102,.65))!important;
+      border-color:rgba(255,209,102,.35)!important;
+      color:#221b06!important;
+      font-weight:900;
+    }
+    .tb-btn.danger{
+      background:linear-gradient(135deg, rgba(255,88,88,.9), rgba(255,88,88,.55))!important;
+      border-color:rgba(255,88,88,.35)!important;
+      color:#200!important;
+      font-weight:900;
+    }
+
+    .player-container{
+      background:rgba(7,13,36,.7);
+      border:1px solid rgba(74,195,255,.2);
+      border-radius:18px;
+      overflow:hidden;
+      box-shadow:var(--glow);
+    }
+    .player-container iframe, .player-container video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .swiper-slide{
+      background:linear-gradient(180deg, rgba(7,13,36,.85), rgba(11,20,48,.7));
+      color:var(--text);
+      border:1px solid rgba(74,195,255,.18);
+      border-radius:22px;
+      padding:18px;
+      box-shadow:0 14px 40px rgba(0,0,0,.55);
+      transition: transform .18s ease, border-color .18s ease;
+      width: 290px !important;
+      position:relative;
+    }
+    .swiper-slide:hover{
+      transform: translateY(-2px) scale(1.03);
+      border-color:rgba(74,195,255,.45);
+    }
+
+    #editorContainer{
+        background:linear-gradient(180deg, rgba(7,13,36,.85), rgba(11,20,48,.7));
+      color:var(--text);
+      border:1px solid rgba(74,195,255,.18);
+      border-radius:22px;
+      padding:8px;
+      box-shadow:0 16px 16px rgba(40, 206, 225, 0.55);
+      transition: transform .18s ease, border-color .18s ease;
+      width: 850px !important;
+      position:relative;
+    }
+    .editor-row{
+      background:rgba(2,5,18,.40);
+      border:1px solid rgba(74,195,255,.14);
+      border-radius:18px;
+      padding:13px;
+    }
+    .thumbTop{
+      width:75%;
+      height:100px;
+      border-radius:16px;
+      overflow:hidden;
+      border:1px solid rgba(74,195,255,.22);
+      background:rgba(2,5,18,.55);
+      margin-bottom:10px;
+      position:relative;
+    }
+    .thumbTop img{ width:75%; height:100%; object-fit:cover; display:block; }
+    .thumbBadge{
+      position:absolute;
+      top:10px; left:10px;
+      font-size:12px; font-weight:900;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(74,195,255,.28);
+      background:rgba(2,5,18,.55);
+      color:rgba(234,242,255,.92);
+      backdrop-filter: blur(6px);
+    }
+
+    .submenu{
+      position:var(--accent);
+      background:rgba(7,13,36,.92);
+      border:1px solid rgba(74,195,255,.25);
+      border-radius:14px;
+      padding:10px;
+      z-index: 60;
+      display:flex;
+      flex-direction:column-reverse;
+      gap:4px;
+      top: 10%;
+      left: 50;
+      min-width:210px;
+      box-shadow:var(--glow);
+    }
+    .submenu button{
+      padding:10px 12px;
+      text-align:left;
+      border-radius:12px;
+      border:1px solid rgba(74,195,255,.18);
+      background:rgba(2,5,18,.55);
+      color:rgba(234,242,255,.9);
+      font-weight:800;
+    }
+    .submenu button:hover{
+      border-color:rgba(74,195,255,.5);
+      background:rgba(11,20,48,.85);
+    }
+
+    #miniMonitor{ border:1px solid rgba(62, 10, 234, 0.93); box-shadow:var(--glow); }
+
+    #buscadorFlotante{
+      border:1px solid rgba(74,195,255,.22);
+      border-radius:18px;
+      background:rgba(7,13,36,.92)!important;
+      color:var(--text)!important;
+      box-shadow:var(--glow);
+      backdrop-filter: blur(10px);
+    }
+    #resultadosBusqueda li{ color:rgba(234,242,255,.92); }
+    #resultadosBusqueda li:hover{ background:rgba(74,195,255,.12); }
+  </style>
+</head>
+
+<body>
+  <h1 class="text-4xl font-black text-center mb-6" style="letter-spacing:.3px;">
+    📺 Mi TV Station <span style="color:var(--accent2)">Tech Blue</span>
+  </h1>
+
+  <div class="mb-4 flex flex-wrap gap-2 items-center">
+    <input type="file" id="fileInput" accept=".json,.m3u,.m3u8,.w3u" class="tb-input" />
+    <button onclick="handleFileUpload()" class="tb-btn primary">📂 Cargar Lista</button>
+
+    <div class="flex items-center gap-2">
+      <span class="text-sm" style="color:var(--muted); font-weight:800;">Internos:</span>
+      <input type="number" id="internalCount" min="1" max="1000" value="20"
+        class="tb-input w-28"
+        onchange="mostrarCanalesInternosAleatorios()" />
+    </div>
+
+    <button onclick="mostrarFavoritos()" class="tb-btn warn">⭐ Ver Favoritos</button>
+    <button onclick="exportarFavoritosJSON()" class="tb-btn">📤 Exportar JSON</button>
+    <button onclick="exportarFavoritosM3U()" class="tb-btn">📤 Exportar M3U</button>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6" id="monitores"></div>
+
+  <div class="swiper mySwiper mb-6">
+    <div class="swiper-wrapper" id="swiperCarrusel"></div>
+  </div>
+
+  <div id="editorContainer" class="p-4 rounded-lg shadow mb-6"></div>
+
+  <div id="miniMonitor" class="fixed hidden bg-black rounded-lg overflow-hidden" style="z-index:50; width: 320px; height: 180px;">
+    <video id="miniVideo" class="w-full h-full" controls autoplay muted playsinline></video>
+  </div>
+
+  <button id="btnMostrarBuscador"
+    class="fixed bottom-4 right-4 tb-btn primary p-3 rounded-full z-50 text-xl"
+    style="width:54px;height:54px;display:grid;place-items:center;">🔍</button>
+
+  <div id="buscadorFlotante" class="fixed bottom-20 right-4 shadow-lg p-3 hidden" style="z-index:100;">
+    <input type="text" id="inputBuscador" placeholder="Buscar canal..." class="tb-input w-72" />
+    <ul id="resultadosBusqueda" class="mt-2 max-h-60 overflow-y-auto text-sm"></ul>
+  </div>
+
+  <script>
+// --- VARIABLES GLOBALES ---
+let playlist = JSON.parse(localStorage.getItem("lastPlaylist")) || [...Array(1000)].map((_, i) => ({
+  name: `Canal ${i + 1}`,
+  url: `https://vod.mycamtv.net/${i + 1}.m3u8`,
+  logo: "",
+  poster: ""
+}));
+
+let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+let youtubeResults = [[], [], [], []];
+let currentVideoIndex = [0, 0, 0, 0];
+let isPaused = [false, false, false, false];
+let apiKey = "AIzaSyA4NpwgJmEzBGGTzFFjShyrtWICgSSml-I";
+
+// --- HELPERS ---
+function safeText(s=""){ return String(s||"").replace(/[<>&"]/g,""); }
+
+function placeholderPoster(title="STREAM"){
+  const safe = safeText(title).slice(0, 26);
+  const svg = `
+  <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#1f8bff" stop-opacity=".38"/>
+        <stop offset="1" stop-color="#4ac3ff" stop-opacity=".18"/>
+      </linearGradient>
+      <radialGradient id="r" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#4ac3ff" stop-opacity=".22"/>
+        <stop offset="1" stop-color="#020512" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1200" height="700" fill="#050a12"/>
+    <rect width="1200" height="700" fill="url(#r)"/>
+    <rect x="28" y="28" width="1144" height="644" rx="40" fill="url(#g)" stroke="rgba(74,195,255,.35)" stroke-width="3"/>
+    <text x="50%" y="48%" text-anchor="middle" font-family="ui-sans-serif,Arial" font-size="68" fill="rgba(234,242,255,.93)" font-weight="900">${safe}</text>
+    <text x="50%" y="58%" text-anchor="middle" font-family="ui-sans-serif,Arial" font-size="24" fill="rgba(234,242,255,.70)" font-weight="800">Tech Blue • Mi TV Station</text>
+  </svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg.trim());
+}
+
+function getYouTubeId(url) {
+  const regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#\&\?]*).*/;
+  const match = String(url||"").match(regExp);
+  return (match && match[2] && match[2].length === 11) ? match[2] : null;
+}
+
+// ✅ toma logo/poster desde varios nombres comunes (json/w3u)
+function pickImageField(obj){
+  if(!obj) return "";
+  return (
+    obj.poster || obj.logo ||
+    obj.tvgLogo || obj["tvg-logo"] || obj.tvg_logo ||
+    obj.image || obj.img || obj.thumbnail || obj.thumb || obj.icon ||
+    obj.iconUrl || obj.icon_url ||
+    obj.cover || obj.backdrop || ""
+  );
+}
+
+function normalizeChannel(obj){
+  const ch = { ...obj };
+  ch.name = ch.name || ch.title || ch.tvgName || ch["tvg-name"] || "Sin nombre";
+  ch.url  = ch.url  || ch.link  || ch.stream  || ch.m3u8 || ch.src || "";
+  ch.group = ch.group || ch.groupTitle || ch["group-title"] || ch.category || "";
+
+  const picked = pickImageField(ch);
+  ch.logo = ch.logo || ch.tvgLogo || ch["tvg-logo"] || ch.tvg_logo || picked || "";
+  ch.poster = ch.poster || picked || ch.logo || "";
+
+  ch.thumb = computeThumb(ch);
+  return ch;
+}
+
+function computeThumb(item){
+  const url = String(item?.url || "");
+  const name = item?.name || item?.title || "STREAM";
+
+  // 1) manual: poster/logo (editor o archivo)
+  const direct = pickImageField(item) || item?.logo || item?.poster || "";
+  if(direct) return direct;
+
+  // 2) YouTube
+  if(url.includes("youtube.com") || url.includes("youtu.be")){
+    const id = getYouTubeId(url);
+    if(id) return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+  }
+
+  // 3) si url es imagen
+  if(/\.(png|jpg|jpeg|webp|gif)(\?|#|$)/i.test(url)) return url;
+
+  // 4) fallback
+  return placeholderPoster(name);
+}
+
+// --- PARSERS ---
+// ✅ M3U/M3U8: lee tvg-logo y también variantes tipo logo="..."
+function parseM3U(content) {
+  const lines = String(content||"").split(/\r?\n/);
+  const parsed = [];
+  let pending = null;
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if(!line) continue;
+
+    if (line.startsWith('#EXTINF')) {
+      const attrs = {};
+      line.replace(/([a-zA-Z0-9\-\_]+)="([^"]*)"/g, (_,k,v)=>{ attrs[k]=v; return ""; });
+
+      const commaName = line.split(',')[1]?.trim();
+      const name = attrs["tvg-name"] || commaName || "Sin nombre";
+
+      const logo = attrs["tvg-logo"] || attrs["logo"] || attrs["tvg_logo"] || "";
+      const group = attrs["group-title"] || attrs["group"] || attrs["category"] || "";
+
+      pending = { name, url:"", logo, poster:logo, group };
+    } else if (line.startsWith('#')) {
+      continue;
+    } else {
+      const url = line;
+      if(pending){
+        pending.url = url;
+        parsed.push(normalizeChannel(pending));
+        pending = null;
+      } else {
+        parsed.push(normalizeChannel({ name: url.split("/").pop() || "Stream", url }));
+      }
+    }
+  }
+  return parsed.filter(x => x.url);
+}
+
+// ✅ W3U/JSON parser robusto (array / {channels} / {items} / {streams})
+function parseW3UorJson(content){
+  const j = JSON.parse(content);
+
+  const arr =
+    Array.isArray(j) ? j :
+    Array.isArray(j.channels) ? j.channels :
+    Array.isArray(j.items) ? j.items :
+    Array.isArray(j.streams) ? j.streams :
+    Array.isArray(j.data) ? j.data :
+    [];
+
+  return arr.map(x => normalizeChannel({
+    name: x.name || x.title || x.tvgName || x["tvg-name"],
+    url:  x.url  || x.link  || x.stream || x.m3u8 || x.src,
+    group: x.group || x.groupTitle || x["group-title"] || x.category,
+    logo:  x.tvgLogo || x["tvg-logo"] || x.logo || x.icon || x.image,
+    poster: x.poster || x.thumbnail || x.thumb || x.cover || x.logo
+  })).filter(x => x.url);
+}
+
+// --- FILE UPLOAD ---
+const fileInput = document.getElementById("fileInput");
+const internalCountInput = document.getElementById("internalCount");
+
+function handleFileUpload() {
+  const file = fileInput.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const name = (file.name||"").toLowerCase();
+      const text = e.target.result;
+
+      if (name.endsWith(".json") || name.endsWith(".w3u")) {
+        playlist = parseW3UorJson(text);
+      } else if (name.endsWith(".m3u") || name.endsWith(".m3u8") || name.endsWith(".txt")) {
+        playlist = parseM3U(text);
+      } else {
+        // fallback: intentar json, si falla m3u
+        try { playlist = parseW3UorJson(text); }
+        catch { playlist = parseM3U(text); }
+      }
+
+      localStorage.setItem("lastPlaylist", JSON.stringify(playlist));
+      mostrarCanalesInternosAleatorios();
+      renderEditor();
+      alert("✅ Lista cargada con éxito");
+    } catch (err) {
+      alert("❌ Error al procesar el archivo");
+    }
+  };
+  reader.readAsText(file);
+}
+
+// --- MONITORES ---
+const monitoresDiv = document.getElementById("monitores");
+for (let i = 0; i < 4; i++) {
+  const container = document.createElement("div");
+
+  container.innerHTML = `
+    <div class="player-container mb-2" style="height: 220px;" id="player-container-${i}"></div>
+    <div class="flex gap-2 mb-2">
+      <input type="text" id="ytSearch${i}" placeholder="Buscar en YouTube" class="tb-input w-full" />
+      <button onclick="buscarYT(${i})" class="tb-btn danger">🔍</button>
+      <button onclick="toggleRotacion(${i})" class="tb-btn warn">⏸️</button>
+      <button onclick="siguienteVideo(${i})" class="tb-btn primary">⏭️</button>
+    </div>
+  `;
+
+  const aleatorioBtns = document.createElement("div");
+  aleatorioBtns.className = "flex gap-2 mb-2";
+  aleatorioBtns.innerHTML = `
+    <button onclick="iniciarAleatorio(${i})" class="tb-btn">🎲 Aleatorio</button>
+    <button onclick="detenerAleatorio(${i})" class="tb-btn danger">⏹️ Detener</button>
+  `;
+
+  const favBtn = document.createElement("button");
+  favBtn.className = "tb-btn primary";
+  favBtn.textContent = "💚 Guardar en Favoritos";
+
+  favBtn.onclick = () => {
+    const iframe = container.querySelector("iframe");
+    const video = container.querySelector("video");
+    let name = `Favorito ${favorites.length + 1}`;
+    let url = "";
+
+    if (iframe && iframe.src.includes("youtube")) {
+      const videoId = getYouTubeId(iframe.src);
+      if (videoId) {
+        url = `https://www.youtube.com/watch?v=${videoId}`;
+        const resultado = youtubeResults[i]?.find(item => item.id.videoId === videoId);
+        name = resultado ? resultado.snippet.title : "YouTube Video";
+      }
+    } else if (video) {
+      const src = video.querySelector("source")?.src || video.src;
+      url = src || "";
+    }
+
+    if (url && !favorites.find(f => f.url === url)) {
+      favorites.push({ name, url });
+      localStorage.setItem("favorites", JSON.stringify(favorites));
+      alert("✅ Guardado en favoritos");
+    } else {
+      alert("⚠️ Ya está en favoritos o no hay video en reproducción");
+    }
+  };
+
+  container.appendChild(favBtn);
+  container.appendChild(aleatorioBtns);
+  monitoresDiv.appendChild(container);
+}
+
+// --- YOUTUBE ---
+function buscarYT(index) {
+  const query = document.getElementById(`ytSearch${index}`).value.trim();
+  if (!query) return alert("Escribe una búsqueda");
+  fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=30&q=${encodeURIComponent(query)}&key=${apiKey}`)
+    .then(res => res.json())
+    .then(data => {
+      if (!data.items?.length) return alert("Sin resultados");
+      youtubeResults[index] = data.items;
+      currentVideoIndex[index] = 0;
+      reproducirVideo(index);
+      iniciarRotacion(index);
+    });
+}
+
+function reproducirVideo(index) {
+  const video = youtubeResults[index][currentVideoIndex[index]];
+  if (!video) return;
+  const videoId = video.id.videoId;
+  const container = document.getElementById(`player-container-${index}`);
+  container.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1&mute=0" allowfullscreen frameborder="0" class="w-full h-full"></iframe>`;
+}
+
+function iniciarRotacion(index) {
+  detenerRotacion(index);
+  window[`interval${index}`] = setInterval(() => {
+    if (!isPaused[index]) siguienteVideo(index);
+  }, 30000);
+}
+function detenerRotacion(index) { clearInterval(window[`interval${index}`]); }
+function toggleRotacion(index) {
+  isPaused[index] = !isPaused[index];
+  alert(`Monitor ${index + 1}: ${isPaused[index] ? "⏸️ Pausado" : "▶️ Reanudado"}`);
+}
+function siguienteVideo(index) {
+  currentVideoIndex[index]++;
+  if (currentVideoIndex[index] >= youtubeResults[index].length) currentVideoIndex[index] = 0;
+  reproducirVideo(index);
+}
+
+// --- CARRUSEL ---
+function mostrarCanalesInternosAleatorios() {
+  const cantidad = parseInt(internalCountInput.value) || 20;
+  const internos = playlist.filter(c => String(c.url||"").includes("vod.mycamtv.net"));
+  const seleccionados = internos.length
+    ? internos.slice().sort(() => 0.5 - Math.random()).slice(0, cantidad)
+    : playlist.slice(0, cantidad);
+
+  llenarSwiperConCanales(seleccionados);
+}
+
+function llenarSwiperConCanales(listaCanales) {
+  const contenedor = document.getElementById("swiperCarrusel");
+  contenedor.innerHTML = "";
+
+  listaCanales.forEach(canalRaw => {
+    const canal = normalizeChannel(canalRaw);
+
+    const slide = document.createElement("div");
+    slide.className = "swiper-slide cursor-pointer";
+
+    const url = String(canal.url||"");
+    const badge = url.includes("youtube") ? "YOUTUBE" : (url.includes("vod.mycamtv.net") ? "VOD" : "STREAM");
+    const thumb = computeThumb(canal);
+
+    slide.innerHTML = `
+      <div class="thumbTop" style="height:150px;margin-bottom:12px;">
+        <span class="thumbBadge">${badge}</span>
+        <img src="${thumb}" alt="${safeText(canal.name)}" loading="lazy"/>
+      </div>
+      <div style="font-weight:900">${safeText(canal.name)}</div>
+      <div style="opacity:.72;font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${safeText(canal.group||"")}</div>
+    `;
+
+    slide.onclick = () => {
+      const container = document.getElementById("player-container-0");
+      if (url.includes("youtube.com") || url.includes("youtu.be")) {
+        const videoId = getYouTubeId(url);
+        if (videoId) {
+          container.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1&mute=0" allowfullscreen frameborder="0" class="w-full h-full"></iframe>`;
+        } else alert("⚠️ No se pudo extraer el ID del video de YouTube");
+      } else {
+        container.innerHTML = `<video id="player0" controls autoplay playsinline class="w-full h-full"><source src="${url}" type="application/x-mpegURL"></video>`;
+      }
+    };
+
+    contenedor.appendChild(slide);
+  });
+
+  new Swiper(".mySwiper", { slidesPerView:"auto", spaceBetween:18, freeMode:true, grabCursor:true, mousewheel:true });
+}
+
+window.addEventListener("load", () => {
+  mostrarCanalesInternosAleatorios();
+  renderEditor();
+});
+// --- EXPORT FAVORITOS ---
+function exportarFavoritosJSON() {
+  if (favorites.length === 0) return alert("No hay favoritos");
+  const data = JSON.stringify(favorites, null, 2);
+  const blob = new Blob([data], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "favoritos.json";
+  link.click();
+}
+
+function exportarFavoritosM3U() {
+  if (favorites.length === 0) return alert("No hay favoritos");
+  const m3u = "#EXTM3U\n" + favorites.map(f => `#EXTINF:-1,${f.name}\n${f.url}`).join("\n");
+  const blob = new Blob([m3u], { type: "text/plain" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "favoritos.m3u";
+  link.click();
+}
+
+function mostrarFavoritos() {
+  if (favorites.length === 0) return alert("No hay favoritos guardados");
+
+  const modal = document.createElement("div");
+  modal.className = "fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50";
+
+  const contenedor = document.createElement("div");
+  contenedor.className = "rounded-2xl p-6 max-w-xl w-full shadow-lg relative flex flex-col";
+  contenedor.style.maxHeight = "80vh";
+  contenedor.style.background = "rgba(7,13,36,.95)";
+  contenedor.style.border = "1px solid rgba(74,195,255,.22)";
+  contenedor.style.boxShadow = "var(--glow)";
+  contenedor.style.color = "var(--text)";
+
+  const cerrarBtn = document.createElement("button");
+  cerrarBtn.textContent = "✕";
+  cerrarBtn.className = "tb-btn danger self-end mb-2";
+  cerrarBtn.onclick = () => modal.remove();
+
+  const listaScroll = document.createElement("div");
+  listaScroll.className = "overflow-y-auto flex-1 space-y-3 pr-2";
+  listaScroll.style.maxHeight = "60vh";
+
+  favorites.forEach((canal, index) => {
+    const fila = document.createElement("div");
+    fila.className = "flex justify-between items-center p-3 rounded-xl";
+    fila.style.border = "1px solid rgba(74,195,255,.16)";
+    fila.style.background = "rgba(2,5,18,.45)";
+
+    const left = document.createElement("div");
+    left.className = "flex items-center gap-3";
+
+    const img = document.createElement("img");
+    img.src = computeThumb(canal);
+    img.style.width = "54px";
+    img.style.height = "54px";
+    img.style.borderRadius = "14px";
+    img.style.objectFit = "cover";
+    img.style.border = "1px solid rgba(74,195,255,.18)";
+
+    const nombre = document.createElement("div");
+    nombre.innerHTML = `<div style="font-weight:900">${safeText(canal.name||"Favorito")}</div>
+                        <div style="opacity:.72;font-size:12px;max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${safeText(canal.url||"")}</div>`;
+
+    left.append(img, nombre);
+
+    const botones = document.createElement("div");
+    botones.className = "flex gap-2";
+
+    const btnVer = document.createElement("button");
+    btnVer.textContent = "▶️";
+    btnVer.className = "tb-btn primary";
+    btnVer.onclick = () => {
+      const container = document.getElementById("player-container-0");
+      const url = String(canal.url||"");
+      if (url.includes("youtube.com") || url.includes("youtu.be")) {
+        const videoId = getYouTubeId(url);
+        if (videoId) container.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1&mute=0" allowfullscreen frameborder="0" class="w-full h-full"></iframe>`;
+        else alert("⚠️ No se pudo extraer el ID del video de YouTube");
+      } else {
+        container.innerHTML = `<video id="player0" controls autoplay playsinline class="w-full h-full"><source src="${url}" type="application/x-mpegURL"></video>`;
+      }
+      modal.remove();
+    };
+
+    const btnMini = document.createElement("button");
+    btnMini.textContent = "📺";
+    btnMini.className = "tb-btn";
+    btnMini.onclick = () => {
+      const miniVideo = document.getElementById("miniVideo");
+      miniVideo.src = canal.url;
+      miniVideo.play().catch(()=>{});
+      document.getElementById("miniMonitor").classList.remove("hidden");
+      modal.remove();
+    };
+
+    const btnEliminar = document.createElement("button");
+    btnEliminar.textContent = "🗑️";
+    btnEliminar.className = "tb-btn danger";
+    btnEliminar.onclick = () => {
+      favorites.splice(index, 1);
+      localStorage.setItem("favorites", JSON.stringify(favorites));
+      modal.remove();
+      mostrarFavoritos();
+    };
+
+    botones.append(btnVer, btnMini, btnEliminar);
+    fila.append(left, botones);
+    listaScroll.appendChild(fila);
+  });
+
+  contenedor.append(cerrarBtn, listaScroll);
+  modal.appendChild(contenedor);
+  document.body.appendChild(modal);
+}
+
+/* ✅ EDITOR PRO: ahora puedes editar Logo/Poster */
+function renderEditor() {
+  const editorContainer = document.getElementById("editorContainer");
+  editorContainer.innerHTML = `
+    <div class="flex items-center justify-between gap-3 mb-4">
+      <h2 class="text-xl font-black">✏️ Editor PRO (Logo/Poster editable)</h2>
+      <div style="opacity:.78;font-weight:800;font-size:12px">
+        M3U: tvg-logo ✅ | W3U/JSON: tvgLogo/logo/poster/image/thumbnail ✅
+      </div>
+    </div>
+  `;
+
+  playlist.forEach((channelRaw, index) => {
+    const channel = normalizeChannel(channelRaw);
+    playlist[index] = channel;
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'editor-row grid grid-cols-1 md:grid-cols-12 gap-2 mb-4 items-center relative';
+
+    const url = String(channel.url||"");
+    const badge = url.includes("youtube") ? "YOUTUBE" : (url.includes("vod.mycamtv.net") ? "VOD" : "STREAM");
+
+    const thumbWrap = document.createElement("div");
+    thumbWrap.className = "md:col-span-12";
+    thumbWrap.innerHTML = `
+      <div class="thumbTop" style="height:150px;">
+        <span class="thumbBadge">${badge}</span>
+        <img src="${computeThumb(channel)}" alt="${safeText(channel.name)}" loading="lazy"
+             onerror="this.src='${placeholderPoster(safeText(channel.name)).replace(/'/g,"%27")}'">
+      </div>
+    `;
+
+    const nameInput = document.createElement('input');
+    nameInput.value = channel.name;
+    nameInput.className = 'tb-input md:col-span-3';
+    nameInput.placeholder = "Nombre";
+
+    const urlInput = document.createElement('input');
+    urlInput.value = channel.url;
+    urlInput.className = 'tb-input md:col-span-5';
+    urlInput.placeholder = "URL";
+
+    const imgInput = document.createElement('input');
+    imgInput.value = channel.poster || channel.logo || "";
+    imgInput.className = 'tb-input md:col-span-4';
+    imgInput.placeholder = "Logo/Poster URL (opcional)";
+
+    // live update thumb si cambia imagen
+    imgInput.onchange = () => {
+      playlist[index].poster = imgInput.value.trim();
+      playlist[index].logo = imgInput.value.trim();
+      playlist[index].thumb = computeThumb(playlist[index]);
+      renderEditor();
+    };
+
+    const saveBtn = document.createElement('button');
+    saveBtn.textContent = '💾';
+    saveBtn.className = 'tb-btn md:col-span-2';
+    saveBtn.onclick = () => {
+      playlist[index] = normalizeChannel({
+        ...playlist[index],
+        name: nameInput.value.trim(),
+        url: urlInput.value.trim(),
+        poster: imgInput.value.trim(),
+        logo: imgInput.value.trim()
+      });
+      localStorage.setItem('lastPlaylist', JSON.stringify(playlist));
+      mostrarCanalesInternosAleatorios();
+      renderEditor();
+    };
+
+    const playBtn = document.createElement('button');
+    playBtn.textContent = '▶️';
+    playBtn.className = 'tb-btn primary md:col-span-2 relative';
+    playBtn.onclick = () => {
+      document.querySelectorAll(".submenu").forEach(el => el.remove());
+      const submenu = document.createElement("div");
+      submenu.className = "submenu";
+
+      const btnMain = document.createElement("button");
+      btnMain.textContent = "Ver en Monitor Principal";
+      btnMain.onclick = () => {
+        const container = document.getElementById("player-container-0");
+        const u = String(playlist[index].url||"");
+        if (u.includes("youtube.com") || u.includes("youtu.be")) {
+          const videoId = getYouTubeId(u);
+          if (videoId) container.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1&mute=0" allowfullscreen frameborder="0" class="w-full h-full"></iframe>`;
+          else alert("⚠️ No se pudo reproducir YouTube");
+        } else {
+          container.innerHTML = `<video id="player0" controls autoplay playsinline class="w-full h-full"><source src="${u}" type="application/x-mpegURL"></video>`;
+        }
+        submenu.remove();
+      };
+
+      const btnMini = document.createElement("button");
+      btnMini.textContent = "Ver en Mini Monitor";
+      btnMini.onclick = () => {
+        const miniVideo = document.getElementById("miniVideo");
+        miniVideo.src = playlist[index].url;
+        miniVideo.play().catch(()=>{});
+        const rect = playBtn.getBoundingClientRect();
+        const miniMonitor = document.getElementById("miniMonitor");
+        miniMonitor.style.left = `${Math.min(window.innerWidth - 340, rect.right + 10)}px`;
+        miniMonitor.style.top = `${Math.max(10, rect.top)}px`;
+        miniMonitor.classList.remove("hidden");
+        submenu.remove();
+      };
+
+      submenu.append(btnMain, btnMini);
+      playBtn.appendChild(submenu);
+
+      setTimeout(() => {
+        const onDoc = (e) => {
+          if(!submenu.contains(e.target) && e.target !== playBtn){
+            submenu.remove();
+            document.removeEventListener("click", onDoc, true);
+          }
+        };
+        document.addEventListener("click", onDoc, true);
+      }, 0);
+    };
+
+    const favBtn = document.createElement('button');
+    favBtn.textContent = '💚';
+    favBtn.className = 'tb-btn warn md:col-span-2';
+    favBtn.onclick = () => {
+      const item = normalizeChannel({
+        name: nameInput.value.trim() || channel.name,
+        url: urlInput.value.trim() || channel.url,
+        poster: imgInput.value.trim() || channel.poster,
+        logo: imgInput.value.trim() || channel.logo
+      });
+
+      if (!favorites.find(f => f.url === item.url)) {
+        favorites.push({ name:item.name, url:item.url, logo:item.logo || "", poster:item.poster || "" });
+        localStorage.setItem('favorites', JSON.stringify(favorites));
+        alert('✅ Agregado a favoritos');
+      } else alert('⚠️ Ya está en favoritos');
+    };
+
+    wrapper.append(
+      thumbWrap,
+      nameInput, urlInput, imgInput,
+      saveBtn, playBtn, favBtn
+    );
+    editorContainer.appendChild(wrapper);
+  });
+}
+
+// --- BUSCADOR FLOTANTE ---
+const buscador = document.getElementById("buscadorFlotante");
+const inputBuscador = document.getElementById("inputBuscador");
+const resultadosBusqueda = document.getElementById("resultadosBusqueda");
+const btnMostrarBuscador = document.getElementById("btnMostrarBuscador");
+
+btnMostrarBuscador.addEventListener("click", () => {
+  buscador.classList.toggle("hidden");
+  if (!buscador.classList.contains("hidden")) {
+    inputBuscador.value = "";
+    resultadosBusqueda.innerHTML = "";
+    inputBuscador.focus();
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
+    e.preventDefault();
+    buscador.classList.remove("hidden");
+    inputBuscador.focus();
+  } else if (e.key === "Escape") {
+    buscador.classList.add("hidden");
+  }
+});
+
+inputBuscador.addEventListener("input", () => {
+  const texto = inputBuscador.value.toLowerCase();
+  resultadosBusqueda.innerHTML = "";
+
+  playlist.forEach((channel, index) => {
+    if ((channel.name||"").toLowerCase().includes(texto)) {
+      const li = document.createElement("li");
+      li.className = "p-2 rounded-xl cursor-pointer";
+      li.textContent = `📺 ${channel.name}`;
+      li.onclick = (e) => {
+        buscador.classList.add("hidden");
+
+        const miniVideo = document.getElementById("miniVideo");
+        miniVideo.src = channel.url;
+        miniVideo.play().catch(()=>{});
+
+        const rect = e.target.getBoundingClientRect();
+        const miniMonitor = document.getElementById("miniMonitor");
+        miniMonitor.style.right = `${Math.min(window.innerWidth - 340, rect.right + 100)}px`;
+        miniMonitor.style.top = `${Math.max(10, rect.top)}px`;
+        miniMonitor.classList.remove("hidden");
+
+        const editorWrappers = document.getElementById("editorContainer").querySelectorAll(".editor-row");
+        if (editorWrappers[index]) {
+          editorWrappers[index].scrollIntoView({ behavior: "smooth", block: "center" });
+          editorWrappers[index].style.outline = "2px solid rgba(74,195,255,.55)";
+          setTimeout(() => editorWrappers[index].style.outline = "none", 1800);
+        }
+      };
+      resultadosBusqueda.appendChild(li);
+    }
+  });
+
+  if (!resultadosBusqueda.innerHTML) {
+    resultadosBusqueda.innerHTML = "<li style='opacity:.7' class='p-2'>Sin resultados</li>";
+  }
+});
+
+// --- ALEATORIO ---
+let aleatorioTimers = [null, null, null, null];
+
+function iniciarAleatorio(index) {
+  if (!playlist.length) return alert("No hay playlist cargada");
+  detenerAleatorio(index);
+
+  aleatorioTimers[index] = setInterval(() => {
+    const aleatorio = playlist[Math.floor(Math.random() * playlist.length)];
+    const container = document.getElementById(`player-container-${index}`);
+    const u = String(aleatorio.url||"");
+
+    if (u.includes("youtube.com") || u.includes("youtu.be")) {
+      const videoId = getYouTubeId(u);
+      if (videoId) container.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1&mute=0" allowfullscreen frameborder="0" class="w-full h-full"></iframe>`;
+    } else {
+      container.innerHTML = `<video controls autoplay playsinline class="w-full h-full"><source src="${u}"></video>`;
+    }
+  }, 30000);
+
+  alert(`🔁 Aleatorio iniciado en monitor ${index + 1}`);
+}
+
+function detenerAleatorio(index) {
+  if (aleatorioTimers[index]) {
+    clearInterval(aleatorioTimers[index]);
+    aleatorioTimers[index] = null;
+    alert(`⛔ Aleatorio detenido en monitor ${index + 1}`);
+  }
+}
+  </script>
+</body>
+</html>
